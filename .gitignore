@@ -1,6 +1,13 @@
 .venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+build/
+dist/
+*.egg-info/
 .env
+.env.*
+!.env.example
 mole-notes.md
+*.log
 .DS_Store

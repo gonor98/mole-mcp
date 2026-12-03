@@ -4,16 +4,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mole-mcp"
-version = "0.1.0"
-description = "Servidor MCP que conecta Muse con la Estación IA de Gonzalo (estacion-ia, pipeline, outreach, notas)"
+version = "0.2.0"
+description = "Servidor MCP de solo lectura para la Estación IA (estacion-ia): modo local o GitHub, pipeline, leads, entregables y notas"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Mole (Muse) para Gonzalo Acuña Nava" }]
 dependencies = ["mcp>=1.12,<2"]
 
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
 [project.scripts]
 mole-mcp = "mole_mcp_server:main"
 
 [tool.setuptools]
-py-modules = []
+package-dir = { "" = "server" }
+py-modules = ["mole_mcp_server"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

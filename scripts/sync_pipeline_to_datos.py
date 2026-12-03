@@ -1,93 +1,61 @@
 #!/usr/bin/env python3
-"""Sincroniza el resumen del pipeline de estacion-ia a un JSON que el panel
-AI World (Cerebro-IA/mundo-ia.html) puede cargar.
+"""Escribe un JSON chico con el resumen del pipeline (solo conteos, sin nombres
+ni correos) para un panel como AI World.
 
-El panel es una página estática: no puede hablar MCP por sí mismo. Este
-script es el puente: lee pipeline.csv vía la API de GitHub (mismo token que
-el servidor MCP) y escribe un JSON pequeño con totales por estado y canal.
+Usa el mismo código que el servidor MCP: modo local si ESTACION_LOCAL_PATH
+apunta al clon de estacion-ia (sin token), si no, GitHub con GITHUB_TOKEN.
 
-Uso:
-    GITHUB_TOKEN=... python3 scripts/sync_pipeline_to_datos.py \
-        --out Cerebro-IA/publico/datos-pipeline.json
+Uso (PowerShell):
+    $env:ESTACION_LOCAL_PATH = "C:\\Users\\jdavi\\Documents\\Estacion-IA-Nat"
+    python scripts\\sync_pipeline_to_datos.py --out C:\\ruta\\datos-pipeline.json
 
-El archivo resultante se puede cargar desde mundo-ia.html con fetch() o
-copiarse a la carpeta que sirve el panel en producción.
+OJO: lo que se ponga en Cerebro-IA/publico/ puede terminar en Vercel (público).
+Decide tú si los conteos del pipeline pueden ser públicos antes de escribir ahí.
 """
 
 from __future__ import annotations
 
 import argparse
-import base64
-import csv
-import io
 import json
-import os
-import urllib.error
-import urllib.parse
-import urllib.request
+import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
-OWNER = "gonor98"
-REPO = "estacion-ia"
-REF = "main"
-PIPELINE_PATH = "11-Ingresos-Gonzalo/datos/pipeline.csv"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
+
+import mole_mcp_server as mole  # noqa: E402
 
 
-def fetch_pipeline_text(token: str) -> str:
-    url = (
-        f"https://api.github.com/repos/{OWNER}/{REPO}/contents/"
-        f"{urllib.parse.quote(PIPELINE_PATH)}?ref={REF}"
-    )
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "mole-mcp-sync/0.1.0",
-    }
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(url, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        raise SystemExit(
-            f"GitHub API {exc.code}: estacion-ia es privado; configura "
-            "GITHUB_TOKEN con un fine-grained PAT de solo lectura."
-        ) from exc
-    return base64.b64decode(data["content"]).decode("utf-8", "replace")
-
-
-def summarize(text: str) -> dict:
-    rows = [r for r in csv.DictReader(io.StringIO(text))
-            if any((v or "").strip() for v in r.values())]
-
-    def count(field: str) -> dict:
-        out: dict[str, int] = {}
-        for row in rows:
-            key = (row.get(field) or "").strip() or "(vacío)"
-            out[key] = out.get(key, 0) + 1
-        return dict(sorted(out.items(), key=lambda kv: -kv[1]))
-
+def build_payload() -> dict:
+    s = mole.pipeline_summary()
     return {
-        "fuente": f"{OWNER}/{REPO}@{REF}:{PIPELINE_PATH}",
-        "total_filas": len(rows),
-        "por_estado": count("estado"),
-        "por_canal": count("canal"),
-        "con_respuesta": sum(1 for r in rows if (r.get("respuesta") or "").strip()),
+        "fuente": f"{s['repo']}:{s['pipeline_path']} ({s['fuente'].split(' (')[0]})",
+        "generado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "total_filas": s["total_filas"],
+        "por_etapa": s["por_etapa"],
+        "por_estado": s["por_estado"],
+        "por_canal": s["por_canal"],
+        "con_respuesta": s["con_respuesta"],
+        "cobrados": s["cobrados"],
+        "esperan_tu_clic": s["esperan_tu_clic"],
     }
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Sincroniza pipeline.csv a JSON para AI World")
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Resumen de pipeline.csv a JSON para un panel")
     parser.add_argument("--out", required=True, help="Ruta del JSON de salida")
     args = parser.parse_args()
-
-    token = os.environ.get("GITHUB_TOKEN", "").strip()
-    summary = summarize(fetch_pipeline_text(token))
+    try:
+        payload = build_payload()
+    except RuntimeError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"OK: {summary['total_filas']} filas -> {out}")
+    out.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"OK: {payload['total_filas']} filas -> {out}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
