@@ -79,23 +79,23 @@ function Test-ServicePort {
 function Restart-ServiceIfConfigured {
     param([string]$Name, [string]$StartCmd, [string]$StartArgs)
     if ([string]::IsNullOrWhiteSpace($StartCmd) -or $StartCmd -like "*<*") {
-        Write-Log "$Name: ruta de arranque NO configurada (variable con <...>). No reinicio nada; configura la ruta en el script."
+        Write-Log "${Name}: ruta de arranque NO configurada (variable con <...>). No reinicio nada; configura la ruta en el script."
         return
     }
     if (-not (Test-Path $StartCmd)) {
-        Write-Log "$Name: la ruta de arranque no existe: $StartCmd. Revisa la configuración; no reinicio nada."
+        Write-Log "${Name}: la ruta de arranque no existe: $StartCmd. Revisa la configuración; no reinicio nada."
         return
     }
     try {
-        Write-Log "$Name: reiniciando con: $StartCmd $StartArgs"
+        Write-Log "${Name}: reiniciando con: $StartCmd $StartArgs"
         if ([string]::IsNullOrWhiteSpace($StartArgs)) {
             Start-Process -FilePath $StartCmd -WindowStyle Hidden
         } else {
             Start-Process -FilePath $StartCmd -ArgumentList $StartArgs -WindowStyle Hidden
         }
-        Write-Log "$Name: orden de reinicio enviada. Se comprobará en la próxima ronda (5 min)."
+        Write-Log "${Name}: orden de reinicio enviada. Se comprobará en la próxima ronda (5 min)."
     } catch {
-        Write-Log "$Name: ERROR al intentar reiniciar: $($_.Exception.Message)"
+        Write-Log "${Name}: ERROR al intentar reiniciar: $($_.Exception.Message)"
     }
 }
 

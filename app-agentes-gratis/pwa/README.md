@@ -7,7 +7,7 @@ App de chat en español, sin dependencias externas y sin claves guardadas en el 
 - `index.html` — la app completa (interfaz + lógica).
 - `manifest.json` — nombre, colores e iconos para instalarla.
 - `sw.js` — service worker: cachea la cáscara para abrir sin conexión. Nunca cachea las llamadas a los agentes.
-- `icon-180.png` / `icon-192.png` / `icon-512.png` — iconos.
+- `icon-180.png` / `icon-192.png` / `icon-512.png` — iconos (agregados el 3-dic-2026: faltaban y por eso el service worker no se instalaba).
 
 ## Servirla en el ThinkPad
 
@@ -31,6 +31,14 @@ tailscale serve --bg 8080
 ```
 
 Luego abre en Safari del iPhone `https://thinkpad.<tu-tailnet>.ts.net` (MagicDNS; el nombre exacto lo ves en la consola de Tailscale). **No uses `tailscale funnel`:** eso la expone al internet público.
+
+**Ojo (revisión 3-dic-2026): HTTPS y endpoints `http://` no se mezclan.** Si la PWA abre por `https://…ts.net`, Safari bloquea las llamadas a `http://100.x.y.z:11434` (contenido mixto) y la app dice que no conecta. Sirve también cada endpoint por HTTPS dentro de la tailnet, en otro puerto, por ejemplo Ollama:
+
+```powershell
+tailscale serve --bg --https=11435 http://127.0.0.1:11434   # revisa la sintaxis con: tailscale serve --help
+```
+
+y en Ajustes pon `https://thinkpad.<tu-tailnet>.ts.net:11435`. Así Ollama se queda en `127.0.0.1` (no hace falta `OLLAMA_HOST` en la IP de Tailscale). Además Ollama solo acepta navegadores de orígenes permitidos: agrega la variable de usuario `OLLAMA_ORIGINS` = `https://thinkpad.<tu-tailnet>.ts.net` y reinicia Ollama.
 
 ## Instalarla en el iPhone
 

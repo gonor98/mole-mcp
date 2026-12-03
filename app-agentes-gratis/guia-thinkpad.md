@@ -120,7 +120,7 @@ hermes update
 3. Instala la app **Tailscale** en el iPhone (App Store, gratuita) e inicia sesión con la misma cuenta. Aprueba la configuración VPN que pide iOS.
 4. Comprueba que ambos aparecen en la consola de Tailscale (admin console) con IPs `100.x.y.z`. Anota la IP del ThinkPad: será tu dirección para la PWA y Ollama.
 5. **Ollama por Tailscale (sin exponerlo a internet):** haz que Ollama escuche en la IP de Tailscale (no en `0.0.0.0`, que lo abriría a toda tu Wi-Fi). En Windows, variable de entorno de usuario `OLLAMA_HOST` = `100.x.y.z:11434` (tu IP de Tailscale), y reinicia Ollama. Comprueba desde el iPhone (con Tailscale activo) abriendo `http://100.x.y.z:11434/api/tags` en Safari: debe responder.
-6. **PWA por HTTPS (recomendado):** para que la PWA se instale con todas sus funciones, sírvela con `tailscale serve` (HTTPS dentro de la tailnet, con certificado automático). Ver `pwa/README.md`. **No uses `tailscale funnel`:** eso la expone al internet público, lo contrario de lo que se quiere.
+6. **PWA por HTTPS (recomendado):** para que la PWA se instale con todas sus funciones, sírvela con `tailscale serve` (HTTPS dentro de la tailnet, con certificado automático). Si la PWA va por HTTPS, Ollama también debe ir por HTTPS (otro puerto de `tailscale serve`) y con `OLLAMA_ORIGINS`; si no, Safari bloquea las llamadas. Ver `pwa/README.md`. **No uses `tailscale funnel`:** eso la expone al internet público, lo contrario de lo que se quiere.
 7. Desactiva la expiración de claves de dispositivo en la consola si no quieres re-autenticar cada 180 días (opcional).
 
 ## Fase 5 — PWA "Mis Agentes" en el iPhone (15 minutos)
