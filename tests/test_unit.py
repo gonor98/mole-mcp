@@ -231,7 +231,7 @@ def test_github_lee_y_filtra(monkeypatch):
 
 
 def test_github_errores_no_filtran_el_token(monkeypatch):
-    token = "github_pat_PRUEBA_NO_REAL_0123456789"
+    token = "token-de-prueba-NO-REAL-0123456789"
     monkeypatch.setenv("GITHUB_TOKEN", token)
 
     def boom(req, timeout):
