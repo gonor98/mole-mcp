@@ -1,7 +1,8 @@
 # Modelos gratis para los agentes — índice
 
 > Proyecto "agentes autónomos gratis" de Gonzalo Acuña Nava.
-> Fecha de verificación: **2 de diciembre de 2026**.
+> Fecha de verificación: **2 de diciembre de 2026**. Corregido el **3 de diciembre**
+> con el radar del equipo (`Cerebro-IA/RADAR-IA-2026-11-29.md` y `Cerebro-IA/radar/hallazgos-2026-11-29.json` (estacion-ia)): ver `planes-gratis.md`.
 > Idea de diseño: **Ollama local primero** (siempre gratis, sin API), nube
 > gratis como refuerzo para lo que el 7B local no aguanta. El agente cambia de
 > modelo según la tarea.
@@ -19,13 +20,13 @@
 
 - **15 proveedores verificados** (12 pedidos + 3 extras: Cloudflare, Chutes, Pollinations).
 - **2 APTOS:** Groq y Google Gemini.
-- **9 APTOS CON PEROS:** OpenRouter, Mistral, Cerebras, Cohere, SambaNova, NVIDIA NIM, GitHub Models, Cloudflare Workers AI, Pollinations.
-- **4 DESCARTADOS:** Hugging Face, Together AI, Fireworks AI, Chutes.
+- **8 APTOS CON PEROS:** OpenRouter, Cerebras, Cohere, SambaNova, NVIDIA NIM, GitHub Models, Cloudflare Workers AI, Pollinations.
+- **5 DESCARTADOS:** Hugging Face, Together AI, Fireworks AI, Chutes y Mistral (sin API gratis desde nov 2026).
 
 ## Los 3 mejores recomendados
 
-1. **Groq** — `gpt-oss-120b`: 30 RPM, 1.000 req/día, 200.000 tokens/día. El más rápido.
-2. **Google Gemini** — `gemini-2.5-flash`: 15 RPM, **1.500 req/día**, contexto de 1M tokens. El mayor cupo.
+1. **Groq** — `gpt-oss-120b`: 30 RPM, 1.000 req/día, **8.000 tokens/min** y 200.000 tokens/día. El más rápido; una llamada de más de ~8K tokens falla.
+2. **Google Gemini** — `gemini-3.5-flash-lite`: 10 RPM, **~500 req/día** (observado), contexto de 1M tokens. `gemini-2.5-flash` se redirige solo a este modelo desde el 1-dic-2026; para lo difícil, `gemini-3.8-flash` o `gemini-4-hydrogen` (20 req/día).
 3. **GitHub Models** — tier Low: 15 RPM, 150 req/día. Sin tarjeta y Gonzalo ya tiene cuenta (gonor98); acceso a GPT, Llama y DeepSeek para comparar.
 
 ## Cómo usar estos archivos
@@ -47,9 +48,9 @@
 
 - **Nunca** escribir API keys reales en estos archivos ni subirlas a GitHub.
   Solo placeholders `TU_...`.
-- **Mistral y Cerebras están en disputa** (ver notas 3 y 4 de
-  `planes-gratis.md`): verificar en su consola antes de contar con ellos; si
-  piden tarjeta, quedan descartados.
+- **Mistral ya no da API gratis: DESCARTADO** (nota 3 de `planes-gratis.md`).
+  **Cerebras sigue en disputa** (nota 4): verificar en su consola; si pide
+  tarjeta, queda descartado.
 - Los tiers gratis de Cohere, NVIDIA, GitHub Models y SambaNova son solo para
   **prototipado/evaluación** según sus términos (Cohere además prohíbe uso
   comercial con la Trial key).

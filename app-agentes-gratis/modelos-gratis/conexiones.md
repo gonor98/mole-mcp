@@ -114,9 +114,10 @@ las pega en el chat ni en GitHub.
   Cloud; no activar facturación.
 - **Dónde va:** `models.providers.gemini.apiKey` = `TU_API_KEY_GEMINI`.
   Snippet en `proveedores-openclaw.md`, sección 3.
-- **Si no la crea:** se pierde el mayor cupo diario gratis (1.500 req/día en
-  Flash) y el mejor modelo para contexto largo (1M tokens). El agente sigue
-  con Ollama + Groq.
+- **Si no la crea:** se pierde el contexto largo gratis (1M tokens) y unos 500
+  req/día de `gemini-3.5-flash-lite` (observado; `gemini-2.5-flash` se redirige a
+  ese modelo desde el 1-dic-2026, según el radar del 29-nov). El agente sigue con
+  Ollama + Groq.
 
 ### B4. GitHub Models — acceso multi-modelo (fácil, ya tiene cuenta)
 
@@ -160,9 +161,8 @@ las pega en el chat ni en GitHub.
 - **Registro:** https://openrouter.ai/keys → Sign up (email o Google) → crear key.
 - **Dónde va:** `models.providers.openrouter.apiKey` = `TU_API_KEY_OPENROUTER`.
   Snippet en `proveedores-openclaw.md`, sección 6.
-- **Si no la crea:** se pierde el router multi-modelo `:free` (50 req/día).
-  Opcional: una compra única de USD 10 sube el cupo a 1.000 req/día (decisión
-  de Gonzalo, no es suscripción).
+- **Si no la crea:** se pierde el router multi-modelo `:free` (50 req/día). No se
+  compran créditos (regla del dueño: $0).
 
 ### B9. Cohere, SambaNova, Cloudflare, Mistral, Cerebras (opcionales)
 
@@ -171,7 +171,7 @@ las pega en el chat ni en GitHub.
 | Cohere | https://dashboard.cohere.com/ (Trial key automática) | `models.providers.cohere.apiKey` | Se pierde Embed/Rerank para RAG; el cerebro no se ve afectado |
 | SambaNova | https://cloud.sambanova.ai/ | `models.providers.sambanova.apiKey` | Se pierde una reserva de 20 req/día; nada más |
 | Cloudflare | https://dash.cloudflare.com/ (API Token con permiso Workers AI + Account ID) | `models.providers.cloudflare.apiKey` y `.../TU_ACCOUNT_ID_CLOUDFLARE` en el baseUrl | Se pierde la reserva de 10.000 neuronas/día |
-| Mistral | https://console.mistral.ai/ | `models.providers.mistral.apiKey` | Nada, si su free API ya no existe (ver `planes-gratis.md`, nota 3) |
+| Mistral | — | — | **No crear:** ya no da API gratis (pide método de pago; radar del 29-nov). Ver `planes-gratis.md`, nota 3 |
 | Cerebras | https://cloud.cerebras.ai/ | `models.providers.cerebras.apiKey` | Nada: es solo un trial de USD 5 / 30 días |
 
 ### B10. Gmail IMAP/SMTP (skill `himalaya`, alternativa a `gog`)

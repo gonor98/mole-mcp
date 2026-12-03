@@ -27,16 +27,16 @@ Tres agentes con papeles distintos sobre el mismo hub (el ThinkPad): **OpenClaw*
 
 ## Cerebro: local primero, nube gratis de refuerzo
 
-Orden de prioridad (ver `modelos-gratis/proveedores-openclaw.md` y `modelos-gratis/planes-gratis.md`, verificados 2 dic 2026):
+Orden de prioridad (ver `modelos-gratis/proveedores-openclaw.md` y `modelos-gratis/planes-gratis.md`, verificados 2 dic 2026 y corregidos el 3 dic con el radar del equipo, `Cerebro-IA/RADAR-IA-2026-11-29.md` y `Cerebro-IA/radar/hallazgos-2026-11-29.json` (estacion-ia)):
 
 1. **Ollama local, qwen2.5:7b** — siempre gratis, sin internet, sin cupo. Lento en CPU (i5), pero nunca se acaba. Para clasificar, resumir, redactar y tareas cortas.
-2. **Groq, `openai/gpt-oss-120b`** — APTO, sin tarjeta. El más rápido; 30 RPM / 1.000 req/día / 200K tokens/día. Para respuestas cortas y tool calling.
-3. **Google Gemini, `gemini-2.5-flash`** — APTO, sin tarjeta. El mayor cupo diario (1.500 req/día) y contexto de 1M tokens. Para razonamiento largo.
+2. **Groq, `openai/gpt-oss-120b`** — APTO, sin tarjeta. El más rápido; 30 RPM / 1.000 req/día / **8K tokens/min** / 200K tokens/día (una llamada de más de ~8K tokens falla). Para respuestas cortas y tool calling.
+3. **Google Gemini, `gemini-3.5-flash-lite`** — APTO, sin tarjeta. ~500 req/día observados y contexto de 1M tokens (`gemini-2.5-flash` se redirige solo a este modelo desde el 1-dic-2026). Para lo difícil, `gemini-3.8-flash` o `gemini-4-hydrogen` (20 req/día).
 4. **GitHub Models (tier Low)** — APTO CON PEROS. 15 RPM / 150 req/día; Gonzalo ya tiene cuenta (gonor98); solo prototipado.
 5. **NVIDIA NIM, OpenRouter :free, SambaNova, Cloudflare** — reservas con cupo bajo o solo prototipado.
-6. **Mistral / Cerebras** — solo si Gonzalo verifica en su consola que el gratis sigue activo sin tarjeta; si piden tarjeta, quedan DESCARTADOS.
+6. **Cerebras** — solo si su consola no pide tarjeta. **Mistral quedó DESCARTADO:** ya no da API gratis (radar del 29-nov).
 
-**Descartados con fuente:** Hugging Face Inference Providers (0 créditos gratis desde otoño 2026), Together AI (exige compra mínima USD 15), Fireworks AI y Chutes. Las guías viejas que los prometen están desactualizadas.
+**Descartados con fuente:** Hugging Face Inference Providers (0 créditos gratis desde otoño 2026), Together AI (exige compra mínima USD 15), Fireworks AI, Chutes y Mistral (sin API gratis desde nov 2026). Las guías viejas que los prometen están desactualizadas.
 
 **Regla de cambio de modelo:** si un proveedor devuelve 429 (límite alcanzado), el agente pasa al siguiente fallback y avisa por Telegram cuál se agotó. El local nunca devuelve 429: es el suelo.
 

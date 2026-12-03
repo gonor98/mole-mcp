@@ -69,7 +69,7 @@ Primero activa UN proveedor gratis (p. ej. Groq: crea la key en console.groq.com
 
 1. Por Telegram: `Usa Groq y dime en una línea qué es un T4 de NVIDIA`.
 2. ✅ Responde rápido (Groq es mucho más rápido que el local) y menciona que usó Groq, o el cambio se ve en la Control UI.
-3. Repite con Gemini si activaste su key (`gemini-2.5-flash`).
+3. Repite con Gemini si activaste su key (`gemini-3.5-flash-lite`; `gemini-2.5-flash` ya se redirige solo a ese modelo).
 4. ✅ Responde y el modelo usado es el de Gemini.
 
 **Prueba de fallback por límite:** no se puede forzar un 429 sin gastar el cupo. En su lugar, quita temporalmente la key de Groq (pon `TU_API_KEY_GROQ`) y pide una tarea corta:

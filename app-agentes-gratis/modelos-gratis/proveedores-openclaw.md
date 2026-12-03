@@ -1,6 +1,8 @@
 # Proveedores gratis para OpenClaw — snippets listos para pegar
 
 > Fecha: **2 de diciembre de 2026**. Complementa `planes-gratis.md`.
+> **Corregido el 3-dic-2026** (Mistral fuera, Gemini 2.5 redirigido, SambaNova,
+> Cloudflare, OpenRouter sin compra, Groq 8K tokens/min). Fuente: `Cerebro-IA/RADAR-IA-2026-11-29.md` y `Cerebro-IA/radar/hallazgos-2026-11-29.json` (estacion-ia).
 >
 > Cómo usar: copia cada bloque `"<nombre>": {...}` dentro de
 > `models.providers` en `openclaw.json` (el del paquete
@@ -27,15 +29,15 @@ Criterio: 1) que no dependa de internet ni de un tercero (local primero),
 | # | Proveedor | Por qué en ese lugar | Límite clave |
 |---|---|---|---|
 | 1 | **Ollama local** (ya configurado) | Siempre gratis, sin API, sin internet, datos en casa. Lento en CPU (i5), pero nunca se acaba ni se cae por un 429 | Sin límite |
-| 2 | **Groq** | El más rápido (cientos de tokens/s) y 1.000 req/día en gpt-oss-120b. Ideal para respuestas cortas y tool calling | 30 RPM / 1.000 RPD / 200K TPD |
-| 3 | **Google Gemini** | El mayor cupo diario (1.500 req/día en Flash) y el mejor modelo gratis para razonamiento largo; contexto de 1M tokens | 15 RPM / 1.500 RPD (Flash) |
+| 2 | **Groq** | El más rápido (cientos de tokens/s) y 1.000 req/día en gpt-oss-120b. Ideal para respuestas cortas y tool calling | 30 RPM / 1.000 RPD / 8K TPM / 200K TPD |
+| 3 | **Google Gemini** | `gemini-3.5-flash-lite` como caballo de batalla y contexto de 1M tokens; `gemini-3.8-flash` / `gemini-4-hydrogen` solo para lo difícil (20 req/día) | 10 RPM / ~500 RPD (Flash-Lite, observado) |
 | 4 | **GitHub Models** | Sin tarjeta, Gonzalo ya tiene cuenta (gonor98). Cupo bajo pero acceso a GPT/Llama/DeepSeek para comparar | Low: 15 RPM / 150 RPD |
 | 5 | **NVIDIA NIM** | 40 RPM, muchos modelos grandes gratis; bueno para tareas pesadas puntuales | 40 RPM (límite diario no publicado) |
-| 6 | **OpenRouter :free** | Un solo endpoint, muchos modelos; pero solo 50 req/día sin pagar (1.000/día tras USD 10 únicos) | 20 RPM / 50 RPD |
+| 6 | **OpenRouter :free** | Un solo endpoint, muchos modelos; solo 50 req/día (no se compran créditos: regla $0) | 20 RPM / 50 RPD |
 | 7 | **Cohere** | Solo para embeddings/rerank en un pipeline RAG; no como cerebro (API propia, 1.000 llamadas/mes, no comercial) | 1.000 llamadas/mes |
 | 8 | **SambaNova** | Reserva para probar gpt-oss-120b/Gemma; 20 req/día lo dejan fuera del uso diario | 20 RPD por modelo |
 | 9 | **Cloudflare Workers AI** | Reserva de emergencia; cupo en neuronas muy pequeño para un agente conversacional | 10.000 neuronas/día |
-| 10 | **Mistral / Cerebras / Pollinations** | Solo si se verifica su estado en consola (ver notas en `planes-gratis.md`); Pollinations además es lentísimo (1 req/45 s) | Ver `planes-gratis.md` |
+| 10 | **Cerebras / Pollinations** | Cerebras solo si su consola no pide tarjeta; Pollinations es lentísimo (1 req/45 s). **Mistral: DESCARTADO** (sin API gratis desde nov 2026) | Ver `planes-gratis.md` |
 
 ## 1. Ollama local (ya existe — no tocar)
 
@@ -79,11 +81,12 @@ marcador literal, no una clave real.
 }
 ```
 
-- Modelos a usar: `gemini-2.5-flash` (1.500 req/día, el caballo de batalla),
-  `gemini-2.5-flash-lite` (rápido y ligero), `gemini-2.5-pro` (solo 50 req/día,
-  reservar para lo difícil). Si la consola ofrece `gemini-3.x-flash`, mismo uso
-  que 2.5 Flash; verificar su límite en AI Studio, que Google ya no publica
-  tabla fija.
+- Modelos a usar (corregido 3-dic): `gemini-3.5-flash-lite` (10 RPM / ~500 req/día
+  observados, el caballo de batalla), `gemini-3.1-flash-lite` (igual cupo),
+  `gemini-3.8-flash` y `gemini-4-hydrogen` (solo 20 req/día: para lo difícil).
+  **No usar `gemini-2.5-flash` ni `gemini-2.5-pro`:** desde el 1-dic-2026 Google los
+  redirige solos a 3.5 Flash-Lite y 3.8 Flash. Verificar el límite real en AI
+  Studio (Google no publica tabla). Fuente: `Cerebro-IA/RADAR-IA-2026-11-29.md` y `Cerebro-IA/radar/hallazgos-2026-11-29.json` (estacion-ia).
 - El endpoint OpenAI-compatible es oficial de Google
   (https://ai.google.dev/gemini-api/docs/openai). Nota: es beta; si el tool
   calling falla, probar con el provider nativo de Gemini de OpenClaw.
@@ -143,8 +146,8 @@ marcador literal, no una clave real.
   `openrouter/free` (elige un modelo gratis disponible; útil porque la lista
   rota cada semana). Ejemplos de nov 2026: `google/gemma-4-31b-it:free`,
   `nvidia/nemotron-3-super-120b-a12b:free`.
-- Límite: 20 RPM y **50 req/día** sin haber comprado créditos. Tras una compra
-  única de USD 10, el cupo sube a **1.000 req/día** para siempre.
+- Límite: 20 RPM y **50 req/día**. Existe una compra única de USD 10 que lo sube a
+  1.000 req/día; **no se hace** (regla del dueño: $0).
 - Registro: https://openrouter.ai/keys (solo email, sin tarjeta para los 50/día).
 
 ## 7. Cohere — APTO CON PEROS (solo RAG, no como cerebro)
@@ -180,8 +183,9 @@ marcador literal, no una clave real.
 }
 ```
 
-- Modelos: `gpt-oss-120b`, `Meta-Llama-3.3-70B-Instruct`, `DeepSeek-V3.2`,
-  `gemma-4-31B-it` (verificar cuáles siguen listados; la lista pública varía).
+- Modelos: `gpt-oss-120b` y `gemma-4-31B-it`. DeepSeek-V3.2 y Llama 3.3 70B salieron
+  de la nube en noviembre (docs.sambanova.ai/docs/en/models/deprecations, vía el
+  radar del 29-nov).
 - Límite: **20 req/día por modelo**. Solo para probar, no para operar.
 - Registro: https://cloud.sambanova.ai/ (sin tarjeta mientras no se vincule
   un método de pago; al vincularlo se pasa al tier Developer de pago).
@@ -200,25 +204,18 @@ marcador literal, no una clave real.
 - `TU_ACCOUNT_ID_CLOUDFLARE` es el ID de la cuenta de Cloudflare (se ve en el
   dashboard, no es secreto, pero tampoco va en GitHub). El token es un API Token
   de Cloudflare con permiso Workers AI.
-- Modelos: `@cf/meta/llama-3.3-70b-instruct-fp8-fast`,
-  `@cf/meta/llama-3.1-8b-instruct`, etc. (algunos modelos nuevos exigen plan de pago).
+- Modelos: según el radar del 29-nov siguen gratis gpt-oss-120b, qwen3.8-27b,
+  gemma-4 y `@cf/mistralai/mistral-small-3.1-24b-instruct`. El 20-nov se apagaron 24
+  modelos (error 410, código 5028): verifica el ID exacto en el catálogo antes de
+  usarlo.
 - Límite: **10.000 neuronas/día** (~50–80 respuestas/día en el 70B).
 - Registro: https://dash.cloudflare.com/ (plan Free, sin tarjeta).
 
-## 10. Mistral y Cerebras — SOLO si se verifica en consola
+## 10. Cerebras — SOLO si se verifica en consola (Mistral: DESCARTADO)
 
-No se incluye snippet definitivo porque su estado gratis estaba en disputa el
-2 dic 2026 (ver `planes-gratis.md`, notas 3 y 4). Si Gonzalo verifica en la
-consola que el acceso API gratis sigue activo sin tarjeta, los snippets son:
-
-```json
-"mistral": {
-  "api": "openai",
-  "apiKey": "TU_API_KEY_MISTRAL",
-  "baseUrl": "https://api.mistral.ai/v1",
-  "timeoutSeconds": 120
-}
-```
+**Mistral ya no da API gratis** (corregido el 3-dic-2026; ver `planes-gratis.md`,
+nota 3): su snippet se quitó. Cerebras sigue en disputa (nota 4). Si Gonzalo
+verifica en la consola que el acceso gratis sigue activo sin tarjeta, el snippet es:
 
 ```json
 "cerebras": {
@@ -229,13 +226,11 @@ consola que el acceso API gratis sigue activo sin tarjeta, los snippets son:
 }
 ```
 
-- Mistral: modelos `mistral-small-latest`, `codestral-latest`,
-  `open-mistral-nemo`. Registro: https://console.mistral.ai/.
 - Cerebras: modelos `gpt-oss-120b`, `qwen-3.8-27b`. Registro:
   https://cloud.cerebras.ai/. Recordar: es un trial de USD 5 / 30 días, no un
   tier permanente.
-- **Si cualquiera de las dos consolas pide tarjeta o facturación, NO pegar el
-  snippet: ese proveedor queda DESCARTADO.**
+- **Si la consola pide tarjeta o facturación, NO pegar el snippet: Cerebras queda
+  DESCARTADO.**
 
 ## 11. Pollinations — NO incluir en OpenClaw
 
@@ -257,7 +252,7 @@ configurada fallará):
   "primary": "ollama/qwen2.5:7b",
   "fallbacks": [
     "groq/openai/gpt-oss-120b",
-    "gemini/gemini-2.5-flash",
+    "gemini/gemini-3.5-flash-lite",
     "github-models/openai/gpt-4o-mini"
   ]
 }
@@ -283,15 +278,15 @@ de esto responde: el agente vive en el ThinkPad.
 
 1. `ollama/qwen2.5:7b` (local, gratis siempre)
 2. `groq/openai/gpt-oss-20b` (el más rápido en nube; 1.000 req/día)
-3. `gemini/gemini-2.5-flash-lite` (rápido, 1.500 req/día)
+3. `gemini/gemini-3.5-flash-lite` (rápido, ~500 req/día observados)
 4. `openrouter/openrouter/free` (router gratis, 50 req/día)
 
 ### Tarea larga / razonamiento (auditar un repo, redactar una propuesta, comparar opciones, código complejo)
 
 1. `ollama/qwen2.5:7b` — intentarlo primero; si la respuesta es mala o tarda demasiado, escalar
-2. `gemini/gemini-2.5-flash` (1M de contexto, 1.500 req/día; el mejor gratis para contexto largo)
+2. `gemini/gemini-3.5-flash-lite` (1M de contexto, ~500 req/día observados)
 3. `groq/openai/gpt-oss-120b` (razonamiento fuerte y muy rápido; 1.000 req/día)
-4. `gemini/gemini-2.5-pro` (el más capaz, pero **solo 50 req/día**: reservar para lo que de verdad lo necesite)
+4. `gemini/gemini-3.8-flash` o `gemini/gemini-4-hydrogen` (los más capaces, pero **solo 20 req/día**: reservar para lo que de verdad lo necesite)
 5. `nvidia/<modelo Free Endpoint>` (40 RPM; modelos grandes para una tarea puntual)
 
 ### Búsqueda / RAG (embeddings y rerank)
