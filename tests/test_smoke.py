@@ -1,12 +1,14 @@
-"""Smoke test del servidor mole-mcp: arranca el servidor por stdio, lista sus
-herramientas y ejerce las que no necesitan token, más la ruta de error clara
-de las que sí lo necesitan. También prueba una herramienta de GitHub contra
-un repo PÚBLICO (gonor98/opus-magna-write) para verificar el código HTTP
-sin token.
+"""Smoke test de punta a punta, OFFLINE: arranca mole-mcp como lo haría un
+cliente real (stdio y HTTP local), contra un estacion-ia falso en una carpeta
+temporal, y llama todas las herramientas. No usa red ni GITHUB_TOKEN.
 
 Uso:
-    .venv/bin/python tests/test_smoke.py
+    .venv/bin/python tests/test_smoke.py          (Linux/macOS)
+    .venv\\Scripts\\python tests\\test_smoke.py     (Windows)
+También corre con pytest (tests/test_smoke.py::test_smoke).
 """
+
+from __future__ import annotations
 
 import asyncio
 import json
@@ -15,105 +17,85 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "scripts"))
 
-from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
+from _fixture import FAKE_SECRET, build_estacion, build_workspace  # noqa: E402
+from probar_conexion import por_http, por_stdio  # noqa: E402
 
-SERVER = Path(__file__).resolve().parent.parent / "server" / "mole_mcp_server.py"
+EXPECTED_TOOLS = {
+    "mole_status", "estacion_repo_tree", "estacion_read_file",
+    "estacion_pipeline_summary", "estacion_outreach_status",
+    "estacion_search_code", "estacion_leads_summary",
+    "estacion_recent_deliverables", "estacion_suppression_check",
+    "workspace_list_files", "workspace_read_file", "workspace_note",
+}
 
 
-async def main() -> int:
-    # Notas de prueba en un archivo temporal, para no tocar el real.
-    tmp_notes = Path(tempfile.gettempdir()) / "mole-mcp-smoke-notes.md"
-    if tmp_notes.exists():
-        tmp_notes.unlink()
+def _check(out: dict, transporte: str, notes: Path) -> list[str]:
+    fallos = []
+    if set(out["herramientas"]) != EXPECTED_TOOLS:
+        fallos.append(f"{transporte}: herramientas distintas: {sorted(out['herramientas'])}")
+    llamadas = {r["tool"]: r for r in out["llamadas"]}
+    for name, r in llamadas.items():
+        # CLAUDE.md no existe en el repo falso: ese error es el esperado.
+        if name == "estacion_read_file":
+            if r["ok"] or "versionado" not in r["detalle"]:
+                fallos.append(f"{transporte}: estacion_read_file debió fallar claro: {r}")
+            continue
+        if not r["ok"]:
+            fallos.append(f"{transporte}: {name} falló: {r['detalle']}")
+        if FAKE_SECRET in r["detalle"]:
+            fallos.append(f"{transporte}: {name} filtró el secreto falso")
+    det = {k: v["detalle"] for k, v in llamadas.items()}
+    checks = [
+        ("mole_status", "modo=local"),
+        ("estacion_pipeline_summary", "8 filas"),
+        ("estacion_leads_summary", "4 leads"),
+        ("estacion_recent_deliverables", "2 entregables en 7 días"),
+        ("estacion_suppression_check", "0 suprimido"),
+        ("estacion_search_code", "coincidencias"),
+    ]
+    for tool, needle in checks:
+        if needle not in det.get(tool, ""):
+            fallos.append(f"{transporte}: {tool} no dice {needle!r}: {det.get(tool)}")
+    if "prueba de conexión" not in notes.read_text(encoding="utf-8"):
+        fallos.append(f"{transporte}: workspace_note no escribió")
+    return fallos
 
-    env = dict(os.environ)
-    env.pop("GITHUB_TOKEN", None)  # prueba sin token, como un usuario nuevo
-    env["MOLE_NOTES_FILE"] = str(tmp_notes)
 
-    params = StdioServerParameters(
-        command=sys.executable, args=[str(SERVER)], env=env
-    )
-    failures = []
+async def _run() -> list[str]:
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        repo = build_estacion(base)
+        ws = build_workspace(base)
+        notes = base / "notas" / "mole-notes.md"
+        env = dict(os.environ)
+        env.pop("GITHUB_TOKEN", None)
+        env.update({"ESTACION_LOCAL_PATH": str(repo), "MOLE_WORKSPACE_ROOT": str(ws),
+                    "MOLE_NOTES_FILE": str(notes)})
+        fallos = []
+        out = await por_stdio(env, con_nota=True)
+        print("stdio:", json.dumps(out["llamadas"], ensure_ascii=False)[:600], "...")
+        fallos += _check(out, "stdio", notes)
+        notes.unlink()
+        out = await por_http(env, con_nota=True)
+        print("http:", out["url"], f"{len(out['herramientas'])} herramientas")
+        fallos += _check(out, "streamable-http", notes)
+        return fallos
 
-    async with stdio_client(params) as (read, write):
-        async with ClientSession(read, write) as session:
-            await session.initialize()
 
-            # 1. Lista de herramientas
-            tools = await session.list_tools()
-            names = sorted(t.name for t in tools.tools)
-            print("Herramientas:", json.dumps(names, ensure_ascii=False))
-            expected = {
-                "mole_status", "estacion_repo_tree", "estacion_read_file",
-                "estacion_pipeline_summary", "estacion_outreach_status",
-                "estacion_search_code", "workspace_list_files",
-                "workspace_read_file", "workspace_note",
-            }
-            if set(names) != expected:
-                failures.append(f"herramientas inesperadas: faltan {expected - set(names)}, sobran {set(names) - expected}")
-
-            # 2. mole_status: token no configurado
-            res = await session.call_tool("mole_status", {})
-            status = json.loads(res.content[0].text)
-            print("mole_status:", json.dumps(status, ensure_ascii=False))
-            if status["github_token_configured"] is not False:
-                failures.append("mole_status debería decir token no configurado")
-            if status["default_repo"] != "gonor98/estacion-ia":
-                failures.append("default_repo incorrecto")
-
-            # 3. workspace_list_files sobre el workspace real (solo lectura)
-            res = await session.call_tool(
-                "workspace_list_files", {"subdir": "", "pattern": "*.md"}
-            )
-            listing = json.loads(res.content[0].text)
-            print(f"workspace_list_files: {len(listing['files'])} archivos .md")
-            if not listing["files"]:
-                failures.append("workspace_list_files no devolvió archivos")
-
-            # 4. workspace_note escribe y se puede leer de vuelta
-            res = await session.call_tool(
-                "workspace_note", {"note": "nota de prueba smoke test", "topic": "test"}
-            )
-            print("workspace_note:", res.content[0].text)
-            if "nota de prueba smoke test" not in tmp_notes.read_text(encoding="utf-8"):
-                failures.append("workspace_note no escribió la nota")
-
-            # 5. Repo privado sin token -> error claro, no datos inventados
-            res = await session.call_tool("estacion_pipeline_summary", {})
-            text = res.content[0].text
-            print("pipeline sin token:", text[:200])
-            if "GITHUB_TOKEN" not in text:
-                failures.append("pipeline sin token debería mencionar GITHUB_TOKEN")
-
-            # 6. Repo PÚBLICO sin token -> la ruta HTTP de GitHub funciona.
-            # En esta VM la IP compartida puede estar sin cuota anónima (60/h):
-            # se acepta el contenido del archivo o un error claro de rate limit.
-            res = await session.call_tool(
-                "estacion_read_file",
-                {"owner": "gonor98", "repo": "opus-magna-write",
-                 "path": "package.json", "ref": "main"},
-            )
-            text = res.content[0].text
-            print("read público (primeros 200):", text[:200])
-            if "tanstack" not in text.lower() and "name" not in text \
-                    and "rate limit" not in text.lower():
-                failures.append(
-                    "lectura de repo público: ni package.json ni error de rate limit"
-                )
-
-    tmp_notes.unlink(missing_ok=True)
-
-    if failures:
-        print("\nFALLOS:")
-        for failure in failures:
-            print(" -", failure)
-        return 1
-    print("\nSMOKE TEST OK: 6/6 comprobaciones pasaron")
-    return 0
+def test_smoke():
+    fallos = asyncio.run(_run())
+    assert not fallos, "\n".join(fallos)
 
 
 if __name__ == "__main__":
-    raise SystemExit(asyncio.run(main()))
+    problemas = asyncio.run(_run())
+    if problemas:
+        print("\nFALLOS:")
+        for p in problemas:
+            print(" -", p)
+        raise SystemExit(1)
+    print("\nSMOKE TEST OK: stdio y streamable-http, 12 herramientas, sin red")
