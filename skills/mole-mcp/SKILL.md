@@ -1,39 +1,37 @@
 ---
 name: mole-mcp
-description: Conecta con la Estación IA de Gonzalo vía el servidor MCP mole-mcp. Úsala cuando necesites leer el repo gonor98/estacion-ia (archivos, pipeline.csv, estado de outreach), consultar archivos del workspace local o registrar notas. Requiere GITHUB_TOKEN configurado.
+description: Lee la Estación IA (repo estacion-ia) con el servidor MCP "mole": pipeline.csv, leads de la agencia, entregables recientes, lista de no contactar, archivos y búsqueda, más notas locales. Úsala antes de preparar borradores o reportes. Solo lectura; no envía nada.
 ---
 
-# mole-mcp — skill de la Estación IA
+# mole — lectura de la Estación IA
 
-El servidor MCP `mole-mcp` expone la Estación IA como herramientas. Antes de
-usarlo, verifica que el servidor esté configurado (ver `docs/connect-claude-code.md`).
+El servidor MCP `mole` (repo `gonor98/mole-mcp`) expone estacion-ia como
+herramientas de solo lectura. Empieza siempre con `mole_status`: dice si está
+en modo **local** (lee el clon de la laptop, sin token) o **GitHub**.
 
-## Herramientas disponibles
+## Herramientas
 
-| Herramienta | Para qué sirve |
+| Herramienta | Para qué |
 |---|---|
-| `mole_status` | Estado del servidor: versión, repo, si hay token, raíz del workspace |
-| `estacion_repo_tree` | Listar archivos/carpetas de estacion-ia (raíz o subdirectorio) |
-| `estacion_read_file` | Leer un archivo de estacion-ia (rama main por defecto) |
-| `estacion_pipeline_summary` | Totales del pipeline.csv por estado y por canal |
-| `estacion_outreach_status` | Resumen ejecutivo del outreach en texto plano |
-| `estacion_search_code` | Buscar código en el repo (aviso: la búsqueda de GitHub ha fallado antes para este repo; un vacío no prueba ausencia) |
-| `workspace_list_files` | Listar archivos del workspace local (por defecto `~/workspace/goals`) |
-| `workspace_read_file` | Leer un archivo del workspace local |
-| `workspace_note` | Registrar una nota con fecha en `~/workspace/mole-notes.md` |
+| `mole_status` | Modo, filtro activo, token sí/no, workspace y notas |
+| `estacion_repo_tree` / `estacion_read_file` | Navegar y leer archivos de texto de estacion-ia |
+| `estacion_pipeline_summary` / `estacion_outreach_status` | Pipeline por etapa, estado y canal; cobrados; esperan clic |
+| `estacion_leads_summary` | Leads de ndg por estado, municipio y puntaje |
+| `estacion_recent_deliverables` | Entregables que cambiaron en los últimos N días (filtra por `area`) |
+| `estacion_suppression_check` | Revisa correos contra `supresion.csv` antes de un borrador |
+| `estacion_search_code` | Buscar texto (confiable en modo local; en GitHub un vacío no prueba nada) |
+| `workspace_list_files` / `workspace_read_file` | Archivos del workspace local |
+| `workspace_note` | Una línea con fecha en el archivo de notas (única escritura) |
 
 ## Reglas
 
-- El repo `gonor98/estacion-ia` es **privado**: sin `GITHUB_TOKEN` las
-  herramientas de GitHub devuelven un error claro, no datos inventados.
-- `workspace_note` es la única escritura local. Nunca escribas en el repo
-  desde estas herramientas: son de solo lectura.
-- Nunca pidas ni muestres el valor de `GITHUB_TOKEN`, contraseñas, API keys
-  ni contenido de `.env`.
-- El pipeline vive en `11-Ingresos-Gonzalo/datos/pipeline.csv`. Sus columnas
-  reales son: fecha, canal, empresa, contacto, email, puesto_o_servicio,
-  pais, pago_estimado, estado, fecha_contacto, respuesta, siguiente_paso,
-  fuente, notas.
-- Hermes y OpenClaw **no tienen configuración en estacion-ia** (verificado:
-  0 resultados). No inventes integraciones con ellos; usa la configuración
-  MCP genérica de `docs/connect-hermes-openclaw.md`.
+- Solo lectura. Nada de este servidor envía, publica ni escribe en
+  estacion-ia. Los borradores van a Aprobaciones y el clic final es de
+  Gonzalo o Nat.
+- Antes de redactar a un correo nuevo, pásalo por `estacion_suppression_check`.
+- Nunca pidas ni muestres tokens, contraseñas ni contenido de `.env`; el
+  servidor tampoco los sirve.
+- Precios, flete y stock de Estrublock/SG Materiales solo salen de
+  `02-Estrublock-Ventas-Material/datos/` (léelos con `estacion_read_file`).
+- Las órdenes al equipo de AI World no van por aquí: van por el MCP
+  `grupo-ia` (`equipo_orden`), que entra por `ordenes.encolar`.

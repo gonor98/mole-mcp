@@ -1,67 +1,57 @@
-# Conectar mole-mcp a AI World (Cerebro-IA)
+# mole y AI World (Cerebro-IA)
 
-AI World es el panel de la Estación IA (`Cerebro-IA/mundo-ia.html` en
-estacion-ia). Es una **página estática**: no puede hablar el protocolo MCP
-por sí misma. La conexión se hace con un puente, no con una integración
-directa. Hay dos puentes, de menor a mayor trabajo.
+AI World no es solo una página: `Cerebro-IA/server.py` (puerto 8800) sirve
+`mundo-ia.html` y su API, y el equipo ya tiene su propio servidor MCP,
+`grupo-ia` (`Cerebro-IA/mcp_equipo.py`), por donde Claude, Hermes y OpenClaw le
+mandan órdenes (`equipo_orden` → `ordenes.encolar` + `ordenes.ejecutar`).
 
-## Puente 1 (recomendado): sincronizar el pipeline a JSON
+`mole` no sustituye nada de eso. Es un complemento de **solo lectura**: datos
+de estacion-ia ya resumidos (pipeline, leads, entregables, supresión) para el
+agente que los necesite. Hay dos formas de usarlo desde AI World.
 
-El panel ya carga datos desde `/publico/datos.json`. Este repo incluye
-`scripts/sync_pipeline_to_datos.py`, que lee `pipeline.csv` de GitHub y
-escribe un JSON pequeño con los totales:
+## 1. Un JSON con el resumen del pipeline (sin servidor)
 
-```bash
-GITHUB_TOKEN=... python3 scripts/sync_pipeline_to_datos.py \
-  --out Cerebro-IA/publico/datos-pipeline.json
+```powershell
+cd C:\Users\jdavi\Documents\mole-mcp
+$env:ESTACION_LOCAL_PATH = "C:\Users\jdavi\Documents\Estacion-IA-Nat"
+.venv\Scripts\python scripts\sync_pipeline_to_datos.py --out C:\Users\jdavi\Documents\mole-datos\datos-pipeline.json
 ```
 
-El JSON resultante tiene esta forma:
+Escribe solo conteos (sin nombres ni correos):
 
 ```json
 {
-  "fuente": "gonor98/estacion-ia@main:11-Ingresos-Gonzalo/datos/pipeline.csv",
-  "total_filas": 128,
-  "por_estado": {"enviado": 88, "identificado": 38, "cotizado": 2},
-  "por_canal": {"taller-ia": 40, "speaker": 29, "obc": 23, "web": 13},
-  "con_respuesta": 0
+  "fuente": "gonor98/estacion-ia:11-Ingresos-Gonzalo/datos/pipeline.csv (local)",
+  "generado": "2026-12-03T08:07:11+00:00",
+  "total_filas": 204,
+  "por_etapa": {"contactado": 100, "por_contactar": 43, "perdido_o_frio": 26,
+                "espera_tu_clic": 19, "respondio": 9, "cotizado": 5, "cobrado": 2},
+  "con_respuesta": 34, "cobrados": 2, "esperan_tu_clic": 19
 }
 ```
 
-En `mundo-ia.html` se carga con un `fetch()` normal:
+**Decisión tuya antes de escribirlo en `Cerebro-IA/publico/`:** lo que está en
+`publico/` puede terminar en Vercel con `python nube/publicar_nube.py`, es
+decir, público. Si los conteos del pipeline no deben ser públicos, déjalo fuera
+de `publico/` y que `server.py` lo lea de otra carpeta.
 
-```js
-fetch('/publico/datos-pipeline.json')
-  .then(r => r.json())
-  .then(d => {
-    // pinta d.total_filas, d.por_estado, d.por_canal donde hoy van los contadores
-  });
+## 2. mole por HTTP local (para `server.py` u otro proceso de la laptop)
+
+```powershell
+$env:ESTACION_LOCAL_PATH = "C:\Users\jdavi\Documents\Estacion-IA-Nat"
+.venv\Scripts\python server\mole_mcp_server.py --transport streamable-http --port 8765
 ```
 
-Para mantenerlo fresco, ejecuta el script con una tarea programada (cron en
-el ThinkPad o GitHub Actions en estacion-ia) cada hora o cada vez que cambie
-`pipeline.csv`. El token que usa el script es el mismo fine-grained PAT de
-solo lectura del servidor MCP.
+Escucha en `http://127.0.0.1:8765/mcp`, solo en la laptop, sin contraseña. Un
+proceso local (no el navegador) habla MCP ahí: `initialize` → `tools/list` →
+`tools/call`. `scripts/probar_conexion.py --solo http` es un ejemplo completo
+en Python con el paquete `mcp`.
 
-## Puente 2: servidor MCP en modo HTTP
+No lo abras a la red (`--host 0.0.0.0`): el servidor lo impide salvo que pases
+`--permitir-red`, y aun así no tiene contraseña.
 
-Si algún día un componente del panel necesita preguntar en vivo (no solo
-totales), arranca el servidor en modo HTTP en la máquina donde corre el panel:
+## Qué NO hace
 
-```bash
-python3 server/mole_mcp_server.py --transport streamable-http --port 8765
-```
-
-Y desde el backend que sirva el panel (no desde el navegador directamente,
-porque MCP sobre HTTP requiere cabeceras de sesión) se hacen peticiones
-`POST /mcp` con el protocolo MCP (initialize → tools/list → tools/call).
-Este puente es experimental: el Puente 1 cubre el caso real del panel
-(mostrar el estado del pipeline).
-
-## Qué NO es
-
-- No es una integración embebida en `mundo-ia.html`: el HTML no cambia.
-- No modifica `Cerebro-IA/` ni escribe en estacion-ia: el script solo lee
-  de GitHub y escribe el JSON donde tú le indiques.
-- No conecta con Hermes ni OpenClaw: eso va por el protocolo MCP genérico,
-  ver `docs/connect-hermes-openclaw.md`.
+- No da órdenes al equipo ni encola nada: eso es `grupo-ia`.
+- No escribe en `Cerebro-IA/` ni en ningún archivo de estacion-ia.
+- No publica a Vercel.

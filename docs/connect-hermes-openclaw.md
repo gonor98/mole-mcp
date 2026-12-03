@@ -1,77 +1,111 @@
-# Conectar mole-mcp a Hermes y OpenClaw (genérico, por protocolo MCP)
+# Conectar mole a Hermes y OpenClaw (laptop de Gonzalo, Windows)
 
-> **Honestidad primero:** en el repo `gonor98/estacion-ia` **no existe
-> ninguna configuración de Hermes ni de OpenClaw** (búsqueda verificada:
-> 0 resultados). No hay integración nativa que descubrir ni reutilizar.
-> Lo que sigue es la conexión **estándar por protocolo MCP**: cualquier
-> cliente MCP puede lanzar este servidor por stdio, igual que Claude Code.
-> Adapta las rutas a tu máquina; nada de lo de abajo ha sido probado contra
-> una instalación concreta de Hermes/OpenClaw porque no hay una a la vista
-> desde aquí.
+Hermes y OpenClaw **sí** son clientes MCP. En la laptop ya está probado con el
+servidor `grupo-ia` (`Cerebro-IA/mcp_equipo.py`): Hermes lo tiene registrado en
+su `config.yaml` bajo `mcp_servers:` y descubre sus herramientas (fuente:
+`Cerebro-IA/ARQUITECTURA-IDEAL.md` §4 y §5 en estacion-ia). `mole` se registra
+igual, al lado de `grupo-ia`, con el nombre `mole`.
 
-## Cómo funciona MCP aquí
+Antes: instala mole-mcp y corre la prueba (`docs/connect-claude-code.md`,
+pasos 1 y 2). Rutas que se usan aquí:
 
-El servidor `mole_mcp_server.py` habla MCP por stdio: el cliente lo lanza
-como subproceso, le envía JSON-RPC por stdin y lee respuestas por stdout.
-Cualquier agente que soporte `mcpServers` con `command` + `args` + `env`
-puede usarlo sin cambiar una línea del servidor.
+- mole-mcp: `C:\Users\jdavi\Documents\mole-mcp`
+- estacion-ia: `C:\Users\jdavi\Documents\Estacion-IA-Nat`
+
+## Para qué sirve cada servidor
+
+| Servidor | Qué hace | Escribe |
+|---|---|---|
+| `grupo-ia` (ya existe) | Habla con el equipo de AI World: órdenes (`equipo_orden`, entra por `ordenes.encolar`), resumen del día, aprobaciones | Sí: encola órdenes |
+| `mole` (este) | Lee estacion-ia: pipeline, leads, entregables, supresión, archivos | No (solo una nota local) |
+
+Las órdenes al equipo siguen yendo por `grupo-ia`. `mole` es para consultar.
+
+## Hermes
+
+Archivo: `%LOCALAPPDATA%\hermes\config.yaml` (si tienes `HERMES_HOME`, la ruta
+es la de esa variable). Primero un respaldo, como se hizo con `grupo-ia`:
+
+```powershell
+Copy-Item "$env:LOCALAPPDATA\hermes\config.yaml" "$env:LOCALAPPDATA\hermes\config.yaml.antes-mole"
+notepad "$env:LOCALAPPDATA\hermes\config.yaml"
+```
+
+Dentro de `mcp_servers:` (donde ya está `grupo-ia`), agrega el bloque `mole`
+con la misma sangría que `grupo-ia`:
+
+```yaml
+mcp_servers:
+  grupo-ia:
+    # ... lo que ya tienes, sin tocarlo ...
+  mole:
+    command: "C:\\Users\\jdavi\\Documents\\mole-mcp\\.venv\\Scripts\\python.exe"
+    args: ["C:\\Users\\jdavi\\Documents\\mole-mcp\\server\\mole_mcp_server.py"]
+    env:
+      ESTACION_LOCAL_PATH: "C:\\Users\\jdavi\\Documents\\Estacion-IA-Nat"
+      MOLE_NOTES_FILE: "C:\\Users\\jdavi\\Documents\\mole-notas.md"
+```
+
+Luego reinicia Hermes (cierra y abre la app, o `hermes gateway restart` si el
+gateway corre). Las herramientas aparecen con el prefijo del servidor, igual
+que `mcp_grupo-ia_equipo_orden`: por ejemplo `mcp_mole_mole_status` y
+`mcp_mole_estacion_pipeline_summary`. Prueba en el chat de Hermes:
+*"usa mcp_mole_mole_status y dime el modo"*.
+
+Si Hermes no muestra las herramientas: `hermes doctor`, revisa la sangría del
+YAML y que la ruta de `python.exe` exista. Si tu versión de Hermes no acepta
+`env:` en `mcp_servers`, define `ESTACION_LOCAL_PATH` como variable de usuario
+(`setx ESTACION_LOCAL_PATH "C:\Users\jdavi\Documents\Estacion-IA-Nat"`) y
+reinicia Hermes.
 
 ## OpenClaw
 
-OpenClaw lee servidores MCP de su archivo de configuración
-(`~/.openclaw/openclaw.json` o el `clawdbot.json` según la versión).
-Añade:
+OpenClaw lee servidores MCP de `C:\Users\jdavi\.openclaw\openclaw.json` en
+`mcp.servers.<nombre>` (misma forma que el snippet de `grupo-ia` en
+`ARQUITECTURA-IDEAL.md` §4). Agrega `mole` dentro de `"mcp": {"servers": {...}}`:
 
 ```json
 {
-  "mcpServers": {
-    "mole-mcp": {
-      "command": "python3",
-      "args": ["/ruta/a/mole-mcp/server/mole_mcp_server.py"],
-      "env": {
-        "GITHUB_TOKEN": "${GITHUB_TOKEN}",
-        "MOLE_WORKSPACE_ROOT": "/ruta/a/workspace/goals"
+  "mcp": {
+    "servers": {
+      "mole": {
+        "command": "C:\\Users\\jdavi\\Documents\\mole-mcp\\.venv\\Scripts\\python.exe",
+        "args": ["C:\\Users\\jdavi\\Documents\\mole-mcp\\server\\mole_mcp_server.py"],
+        "env": {
+          "ESTACION_LOCAL_PATH": "C:\\Users\\jdavi\\Documents\\Estacion-IA-Nat",
+          "MOLE_NOTES_FILE": "C:\\Users\\jdavi\\Documents\\mole-notas.md"
+        }
       }
     }
   }
 }
 ```
 
-Reinicia OpenClaw y verifica que lista las herramientas (`mole_status`,
-`estacion_pipeline_summary`, etc.). Si tu versión de OpenClaw usa otro
-nombre de archivo de config, busca la clave `mcpServers` en su documentación.
+Valida y reinicia:
 
-## Hermes
+```powershell
+openclaw config validate
+openclaw doctor
+openclaw gateway restart
+```
 
-Hermes, como modelo/agente, no trae un cliente MCP propio: se conecta a
-través del *host* que lo ejecuta (por ejemplo, un harness MCP, Claude
-Desktop, o un script que haga de puente). Opciones:
+Si `config validate` rechaza la forma (OpenClaw cambia seguido), usa la que
+muestre su error o `docs.openclaw.ai`; el `command`, `args` y `env` no cambian.
 
-1. **Si tu host Hermes soporta MCP:** añade el mismo bloque `mcpServers`
-   de arriba en la config del host.
-2. **Si solo acepta herramientas por HTTP:** arranca el servidor en modo
-   HTTP (`--transport streamable-http --port 8765`) y pon delante un
-   adaptador MCP→REST de tu host, o usa el script
-   `scripts/sync_pipeline_to_datos.py` para exponer los datos como JSON.
-3. **Si Hermes corre como agente autónomo con shell:** puede lanzar el
-   servidor por stdio directamente con el mismo comando.
+## Variables (comunes a los dos)
 
-## Variables de entorno (comunes a todos los clientes)
-
-| Variable | Obligatoria | Valor |
+| Variable | Obligatoria | Valor en la laptop |
 |---|---|---|
-| `GITHUB_TOKEN` | Sí (para estacion-ia) | Fine-grained PAT, Contents: Read, solo `gonor98/estacion-ia` |
-| `MOLE_WORKSPACE_ROOT` | No | Ruta del workspace local (defecto `~/workspace/goals`) |
-| `MOLE_NOTES_FILE` | No | Archivo de notas (defecto `~/workspace/mole-notes.md`) |
+| `ESTACION_LOCAL_PATH` | Sí (modo local) | `C:\Users\jdavi\Documents\Estacion-IA-Nat` |
+| `MOLE_NOTES_FILE` | No | `C:\Users\jdavi\Documents\mole-notas.md` (fuera del repo) |
+| `MOLE_WORKSPACE_ROOT` | No | Una carpeta dedicada; no apuntes a todo `Documents` |
+| `GITHUB_TOKEN` | Solo modo GitHub | Fine-grained, Contents: Read, solo `gonor98/estacion-ia`; nunca en un archivo que se suba a Git |
 
-## Límites conocidos
+## Límites
 
-- Las herramientas de GitHub son de **solo lectura**. Ningún cliente puede
-  escribir en estacion-ia a través de este servidor.
-- La única escritura es `workspace_note`, y solo añade líneas al archivo de
-  notas local.
-- La búsqueda de código (`estacion_search_code`) depende de la API de GitHub
-  y ha devuelto vacíos con `incomplete_results=true` para este repo: un
-  resultado vacío no prueba ausencia.
-- El token nunca debe ir en un archivo de configuración que se suba a GitHub.
-  Usa variables de entorno del sistema o el almacén de secretos de tu host.
+- `mole` es de solo lectura sobre estacion-ia. La única escritura es
+  `workspace_note`, que añade una línea a `mole-notas.md`.
+- No envía correos, mensajes ni publicaciones; tampoco aprueba nada. Lo que un
+  agente prepare con estos datos se queda en borrador hasta el clic de Gonzalo
+  o Nat.
+- En modo local se lee la rama que esté abierta en `Estacion-IA-Nat`.
