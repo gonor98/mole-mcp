@@ -46,7 +46,7 @@ La tarjeta *Getting started* de la página Customers sigue estos pasos y desapar
 | Envío | Solo **uno a uno**, tras aprobación; **nunca automático ni masivo** |
 | "Enviado" significa | Que **tu servidor de correo lo aceptó**, no que llegó a la bandeja de entrada |
 
-**Consecuencia para la meta de 200k:** SalesPilot NO es una herramienta de envío masivo. Con 5/día, en 18 días son 90 correos como máximo teórico. Su valor es la calidad y el seguimiento, no el volumen. El envío masivo (50/día) que Mole hace por Gmail es otro carril y no pasa por SalesPilot. No mezclarlos: un prospecto contactado por Mole no debe recibir además un correo de SalesPilot la misma semana.
+**Consecuencia para la meta de 200k:** SalesPilot NO es una herramienta de envío masivo. Con 5/día, en 18 días son 90 correos como máximo teórico. Su valor es la calidad y el seguimiento, no el volumen. El envío masivo (50/día) que Mole hace por Gmail es otro carril y no pasa por SalesPilot. *(Revisión 3-dic-2026, decide Gonzalo: un agente que envía 50 correos al día choca con la regla "los agentes nunca envían; todo queda en Aprobaciones" del `CLAUDE.md` de estacion-ia.)* No mezclarlos: un prospecto contactado por Mole no debe recibir además un correo de SalesPilot la misma semana.
 
 ## Flujo de aprobación obligatoria (cómo sale un correo)
 

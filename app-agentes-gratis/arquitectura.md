@@ -57,7 +57,7 @@ El ThinkPad es el cerebro y el servidor: ahí corren los modelos locales gratis 
 | Tailscale (red privada iPhone ↔ ThinkPad) | Ambos | $0 plan Personal* | No instalado; ver nota abajo |
 | PWA "Mis Agentes" | iPhone (Safari) | $0 | Construida aquí: `pwa/` |
 | Telegram (bot de OpenClaw/Hermes) | iPhone | $0 | Falta crear el bot con BotFather |
-| mole-mcp (puente Mole ↔ estacion-ia) | GitHub + esta VM | $0 | Existe: github.com/gonor98/mole-mcp |
+| mole-mcp (lectura de estacion-ia para los agentes, MCP `mole`) | Laptop, modo local (`ESTACION_LOCAL_PATH`) | $0 | v0.2.0 (3-dic); conexión en `docs/connect-hermes-openclaw.md` |
 | watcher-tareas.py + sync-tareas.ps1 | ThinkPad | $0 | Construidos aquí |
 | AI World (panel) | estacion-ia (web) | $0 | Existe: `Cerebro-IA/mundo-ia.html` |
 

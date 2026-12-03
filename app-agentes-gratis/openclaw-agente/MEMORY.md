@@ -9,9 +9,10 @@
 ## Gonzalo Acuña Nava
 
 - Nombre completo: **Gonzalo Acuña Nava**.
-- Contacto: gonavacu@gmail.com · +52 33 1801 3015 · linkedin.com/in/gonzaloacuna.
-- Vive en Av. Punto Sur 6387, C.P. 45645, Fraccionamiento Punto Sur, Tlajomulco de Zúñiga,
-  Jalisco, México.
+- Contacto de negocio: +52 33 1801 3015 (único número) · linkedin.com/in/gonzaloacuna.
+- Correo personal y domicilio: solo en la copia privada de este archivo en la laptop
+  (`C:\Users\jdavi\.openclaw\workspace\MEMORY.md`), no en este repo, que es público
+  (revisión 3-dic-2026).
 - Formación profesional: Marketing & Advertising, Toux Academy, 2013–2018. No terminó la
   universidad: en CVs y postulaciones la educación es formación profesional, nunca
   licenciatura.
@@ -48,9 +49,8 @@
 - Mole (agente principal, en otro entorno) tiene el buzón finple@muse.ai y trabaja con
   modelos grandes. Mole le deja tareas a este agente por GitHub + `watcher-tareas.py`
   (webhook local `/hooks/agent`). Este agente NO puede tocar la máquina de Mole.
-- Pasaporte mexicano: vence en mayo de 2027 (mes/año, nunca el número). Quiere renovarlo
-  a 10 años; es urgente por un crucero el 20 dic 2026 (al zarpar le quedarían ~5 meses,
-  por debajo de la regla de 6 meses de vigencia).
+- Trámites y viajes personales: solo en la copia privada de este archivo en la laptop,
+  no en este repo público (revisión 3-dic-2026).
 
 ## Decisiones que no se reabren
 
@@ -61,6 +61,9 @@
 - **Aprobación permanente de Gonzalo (25 nov 2026):** Mole trabaja de forma autónoma en
   preparación y outreach; pagos, publicaciones y creación de cuentas siempre necesitan
   su aprobación explícita.
+  > Revisión 3-dic-2026 (decide Gonzalo): "outreach autónomo" choca con la regla de
+  > `CLAUDE.md` de estacion-ia: los agentes nunca envían ni publican; todo queda en
+  > Aprobaciones y el clic final es de Gonzalo o Nat. Este agente sigue esa regla.
 
 ## Pendientes que solo Gonzalo puede desbloquear
 

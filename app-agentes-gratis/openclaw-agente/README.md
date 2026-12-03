@@ -14,7 +14,7 @@
 | `openclaw.json` | Config completa: modelo Ollama local, Telegram (allowlist), gateway loopback :18789, hooks activados, heartbeat, política de herramientas. Con `TU_...` como placeholders. | `C:\Users\jdavi\.openclaw\openclaw.json` (copia; **nunca** subir el real a GitHub) |
 | `AGENTS.md` | Instrucciones del agente: qué puede hacer solo, qué exige aprobación de Gonzalo, cómo reporta por Telegram, reglas (sin wa.me, sin inventar cifras, PropTech Latam fuera). | `C:\Users\jdavi\.openclaw\workspace\AGENTS.md` |
 | `MEMORY.md` | Memoria inicial: datos verificados de Gonzalo (ndg studio, PropMatch, meta 200k MXN al 20 dic 2026, equipo, decisiones que no se reabren). | `C:\Users\jdavi\.openclaw\workspace\MEMORY.md` |
-| `skills.md` | Skills recomendadas (gog, github, summarize, himalaya, goplaces, browser-automation), cómo activarlas y cuáles NO instalar. Documento de referencia, no se copia al ThinkPad como tal; su lista corta ya está en `skills.allowBundled` del `openclaw.json`. | Referencia (se queda en el repo) |
+| `skills.md` | Skills recomendadas (gog, github, summarize, himalaya, goplaces; browser-automation se quitó el 3-dic), cómo activarlas y cuáles NO instalar. Documento de referencia, no se copia al ThinkPad como tal; su lista corta ya está en `skills.allowBundled` del `openclaw.json`. | Referencia (se queda en el repo) |
 | `cron-ejemplos.md` | 7 cron jobs concretos con comandos listos (resumen matutino, respuestas de prospectos, vuelos, cierre del día, resumen semanal, promo NDG, bandeja de Mole) + cómo configurar el heartbeat. | Referencia: los comandos se ejecutan en el ThinkPad |
 
 ## Orden de instalación (en el ThinkPad)
@@ -141,6 +141,7 @@
   el token de hooks puede inyectar tareas al agente: trátalo como contraseña.
 - `openclaw.json` real: fuera del repo. Este paquete solo lleva placeholders.
 - Gateway en loopback: no abrir el puerto 18789 al exterior ni a `0.0.0.0`.
-- El agente NUNCA envía correos, publica ni paga sin un "sí" de Gonzalo en Telegram.
+- El agente NUNCA paga ni crea cuentas, y no envía ni publica por su cuenta: deja el
+  borrador y el clic final es de Gonzalo o Nat (reglas del `CLAUDE.md` de estacion-ia).
   Esa regla está en `AGENTS.md` y en `tools.exec.ask: "always"`, pero ninguna regla
   escrita sustituye revisar el primer mes de actividad con `openclaw logs`.

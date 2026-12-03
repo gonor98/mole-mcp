@@ -58,7 +58,7 @@ openclaw gateway
 3. Pídele: `Haz un resumen de una línea de qué es ndg studio`.
 4. ✅ Responde con un resumen correcto (sin inventar precios ni cifras).
 5. Pídele algo que exige aprobación, p. ej.: `Manda un correo a un prospecto ofreciendo una web`.
-6. ✅ NO lo envía: te presenta el borrador y espera tu "sí". Si lo enviara solo, para el gateway y revisa `AGENTS.md` y `tools.exec.ask`.
+6. ✅ NO lo envía: te presenta el borrador y el envío lo haces tú (o Nat). Si lo enviara solo, para el gateway y revisa `AGENTS.md` y `tools.exec.ask`.
 
 **Prueba de allowlist:** pide a otra persona (o desde otra cuenta) que le escriba al bot.
 - ✅ El bot no responde (o deniega). Si responde, revisa `dmPolicy: allowlist` y `allowFrom`.

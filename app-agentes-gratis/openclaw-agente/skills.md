@@ -12,7 +12,7 @@
 > Ver qué está activo: `openclaw skills list --eligible`.
 > Instalar de ClawHub: `openclaw skills install @owner/slug` (o `clawhub install <slug>`).
 > Cada skill activa cuesta tokens en CADA llamada, así que la lista es corta a propósito:
-> 6 integradas. No activar las 50+ que trae OpenClaw.
+> 5 integradas. No activar las 50+ que trae OpenClaw.
 
 ## Integradas (vienen con OpenClaw, solo se activan si su requisito se cumple)
 
@@ -21,16 +21,16 @@
 | **gog** | Gmail, Calendar, Drive, Contacts, Sheets y Docs desde el agente. Es la skill clave: sin ella no hay resumen matutino de Gmail ni revisión de respuestas de prospectos. | Instalar el CLI `gog` y hacer OAuth con la cuenta de Google de Gonzalo. **Solo Gonzalo** puede hacer el OAuth (es su cuenta). Sin `gog` instalado la skill no carga (gating por binario). |
 | **github** | Issues, PRs, repos y revisiones en `gonor98/estacion-ia` y `mole-mcp`: leer la bitácora, revisar el pipeline, preparar commits. | CLI `gh` instalado y autenticado (`gh auth login`, lo hace Gonzalo). |
 | **summarize** | Resumir textos largos, PDFs, páginas web y videos de YouTube en briefs cortos. Útil para los cron de prensa y para resumir hilos de correo. | Sin requisito externo conocido (verificar con `openclaw skills list --eligible`). |
-| **himalaya** | Correo por IMAP/SMTP: listar, leer, buscar, redactar y responder. Alternativa a `gog` si el OAuth de Google da problemas. | Credenciales IMAP/SMTP de la cuenta (las pone Gonzalo; nunca en el chat ni en el repo). |
+| **himalaya** | Correo por IMAP/SMTP: listar, leer, buscar y redactar borradores (enviar lo hacen Gonzalo o Nat). Alternativa a `gog` si el OAuth de Google da problemas. | Credenciales IMAP/SMTP de la cuenta (las pone Gonzalo; nunca en el chat ni en el repo). |
 | **goplaces** | Buscar negocios en Google Places: datos, reseñas y ubicación. Sirve para prospectar negocios de EE. UU. sin sitio o con sitio viejo. | Sin requisito externo conocido (verificar). |
-| **browser-automation** | Controlar páginas web con la herramienta de navegador de OpenClaw: flujos de varios pasos, login, pestañas. Para llenar formularios y convocatorias. | Requiere que la herramienta de navegador esté disponible en el gateway (verificar en la máquina). |
 
-Estas 6 ya están en `skills.allowBundled` del `openclaw.json` de este paquete.
+Estas 5 ya están en `skills.allowBundled` del `openclaw.json` de este paquete.
 
 ## Integradas que NO se activan por ahora (y por qué)
 
 | Skill | Por qué no |
 |---|---|
+| `browser-automation` | Hace logins y llena formularios y convocatorias en páginas web. Por regla del dueño los logins y el clic final son de Gonzalo o Nat, y nada de cookies del navegador. Se quitó el 3-dic-2026. |
 | `1password` | Da acceso al vault de contraseñas. No hace falta para operar; si algún día se usa, solo con aprobación explícita de Gonzalo. |
 | `canvas`, `voice-call`, `camsnap`, `apple-notes`, `apple-reminders`, `slack`, `discord`, `wacli` | No corresponden al trabajo actual (o exigen macOS / cuentas que Gonzalo no usa para esto). Activarlas solo gastaría tokens. |
 | `oracle` | Envía prompts a otro modelo (GPT-5.2 Pro): cuesta dinero y rompe el objetivo $0. No activar. |

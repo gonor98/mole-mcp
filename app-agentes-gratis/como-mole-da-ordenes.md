@@ -2,6 +2,12 @@
 
 **Idea:** Mole no puede tocar tu ThinkPad directamente (no hay Remote Control activado y esta VM no está en tu red). Así que las órdenes viajan como **archivos de tarea** por GitHub, y un vigilante en tu ThinkPad se las entrega a OpenClaw. Tú solo tienes que aprobar que Mole suba cada tarea.
 
+> **Revisión 3-dic-2026 (decide Gonzalo):** en estacion-ia las órdenes entran por
+> `ordenes.encolar` (MCP `grupo-ia`, herramienta `equipo_orden`), y Hermes ya tiene
+> `grupo-ia` registrado en su `config.yaml`. La carpeta `Cerebro-IA/tareas/` de este
+> flujo no existe en el repo: es un camino paralelo al bus de órdenes. Antes de usarlo,
+> decide si OpenClaw y Hermes reciben las órdenes por `grupo-ia` en su lugar.
+
 ## El flujo completo
 
 ```
@@ -66,8 +72,8 @@ Opciones: `--once` (revisa una vez y sale), `--interval SEGUNDOS` (por defecto 6
 ### sync-tareas.ps1 — cómo se usa
 
 ```powershell
-# Edita las dos rutas de arriba del script: RepoPath (tu clon local de estacion-ia)
-# e InboxPath (la bandeja de OpenClaw). Luego:
+# Rutas por defecto: C:\Users\jdavi\Documents\Estacion-IA-Nat y la bandeja de OpenClaw.
+# Si las tuyas son otras: .\sync-tareas.ps1 -RepoPath <clon> -InboxPath <bandeja>
 .\sync-tareas.ps1
 ```
 
